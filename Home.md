@@ -38,6 +38,23 @@ init({
 });
 ```
 
+The `options` object accepts an optional `condition` method to only activate the plugin if some criteria are met:
+```js
+import { init, getMetadata, withPlugin } from './lib-franklin.js';
+
+await withPlugin('/plugins/myPlugin/index.js', {
+  condition: () => getMetadata('foo') === 'bar
+});
+
+async function loadEager(doc, options) {
+  // this.context.myPlugin will only be available if the `foo` meta element had the right value
+}
+
+init({
+  loadEager,
+});
+```
+
 Note that core plugins are automatically loaded by default, so you don't have to explicitly load them again.
 
 ### Execution context
