@@ -1,5 +1,99 @@
 Welcome to the helix-project-boilerplate wiki!
 
+## Plugins system
+
+### Why?
+In its current state, the official Franklin boilerplate has a few shortcomings regarding long-term maintainability:
+- it is easy for project teams to break the loading sequence in `scripts.js`, and you hence lose the benefits of the 3 phases
+- it is hard to distinguish project code from core boilerplate logic, and to merge back improvements without conflicts
+- centralizing the logic in 2 main files, `lib-franklin.js` and `scripts.js`, quickly grows out of proportion on serious projects, and the increase in size essentially impacts the LCP negatively
+- code isn't easily testable, so it's easy to introduce regressions without knowing
+
+### Driving principles
+The plugin system tries to improve on the above by offering:
+- Protection of the loading sequence (Eager, Lazy & Delayed phases)
+- Separation of concerns in `lib-franklin.js` and `scripts.js`
+- Increased code testability and maintainability
+- a PSI/LH score that sits at 100 by default
+- easy "hooks" for plugins to inject key logic in the right places in the loading sequence
+- controlled execution context with core helper methods exposed to avoid cyclic dependencies and imports
+
+### Loading a plugin
+Plugins can be loaded via the `withPlugin` method in `lib-franklin.js`:
+```js
+import { init, withPlugin } from './lib-franklin.js';
+
+...
+
+const options = { ... };
+const pluginApi = await withPlugin('/plugins/myPlugin/index.js', options);
+// pluginApi.foo()
+
+async function loadEager(doc, options) {
+  // this.context.myPlugin.foo()
+}
+
+init({
+  loadEager,
+});
+```
+
+Note that core plugins are automatically loaded by default, so you don't have to explicitly load them again.
+
+### Execution context
+Plugin methods are all executed with a custom context that provides access to core helper methods and plugins on the `this` object.
+
+```js
+// defining some logic running before the Eager phase
+export async function init(document, options) {
+  // this.getMetadata('foo')
+  // this.loadCSS('/styles.css', cb)
+  // this.readBlockConfig(block)
+  // this.toCamelCase(str)
+  // this.toClassName(str)
+  // this.plugins
+}
+```
+
+### Hooks
+The plugin system will automatically recognize exported methods that match one of the hooks and trigger it at the right time:
+|Event|script.js methods|plugin hooks|
+|-|-|-|
+|Initialization| - | `init` or `default` |
+|Start of eager phase| - | `preEager` |
+|Eager phase| `loadEager` | - |
+|End of eager phase| - | `postEager` |
+|Start of lazy phase| - | `preLazy` |
+|Lazy phase| `loadLazy` | `patchBlockConfig` |
+|End of lazy phase| - | `postLazy` |
+|Configurable timeout| `delayedDuration` … 3s | |
+|Start of delayed phase| - | `preDelayed` |
+|Delayed phase| `loadDelayed` | - |
+|End of delayed phase| - | `postDelayed` |
+
+
+```js
+// defining some logic running before the Eager phase
+export async function preEager(document, options) {
+  // options.myOption: accessing an option defined when loading the plugin
+  // this.plugins.myPlugin.myMethod(…): accessing a public method from another plugin via the execution context
+}
+```
+
+### API
+
+Plugins can also expose a public API so you can directly access them in `scripts.js` or in other plugins that depend on them.
+
+```js
+// this isn't publicly exposed and only available to direct importers
+export function aMethodNotExposedInTheApi(…) { … }
+
+// this is publicly exposed in the execution context
+export const api = {
+  aMethodExposedInTheApi: (…) => { … }
+}
+```
+
 ## Core plugins
 
 |Name|Description|
