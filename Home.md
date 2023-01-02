@@ -140,7 +140,7 @@ await withPlugin(() => {
     postLazy: function() {
       console.log('postLazy');
     },
-    preDelayed: function() {
+    preDelayed: function(doc, options) {
       console.log('preDelayed', `after ${options.delayedDuration}ms`);
     },
     postDelayed: function() {
