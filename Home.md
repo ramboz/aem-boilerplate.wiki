@@ -111,6 +111,78 @@ export const api = {
 }
 ```
 
+### Minimal example
+Here is a minimal example of a `scripts.js` file containing an inline plugin to showcase the loading sequence:
+```js
+import {
+  init,
+  withPlugin,
+} from './lib-franklin.js';
+
+console.log('project init');
+
+await withPlugin(() => {
+  console.log('plugin init');
+  return {
+    name: 'foo',
+    api: {
+      hello: (user = 'world') => `Hello ${user}!`
+    },
+    preEager: function() {
+      console.log('preEager');
+    },
+    postEager: function() {
+      console.log('postEager');
+    },
+    preLazy: function() {
+      console.log('preLazy');
+    },
+    postLazy: function() {
+      console.log('postLazy');
+    },
+    preDelayed: function() {
+      console.log('preDelayed', `after ${options.delayedDuration}ms`);
+    },
+    postDelayed: function() {
+      console.log('postDelayed');
+    }
+  };
+}, {});
+
+/**
+ * loads everything needed to get to LCP.
+ */
+async function loadEager() {
+  console.log('eager', this.plugins.foo.hello('bar'));
+}
+
+/**
+ * loads everything that doesn't need to be delayed.
+ */
+async function loadLazy() {
+  console.log('lazy');
+}
+
+/**
+ * loads everything that happens a lot later, without impacting
+ * the user experience.
+ */
+function loadDelayed() {
+  console.log('delayed');
+}
+
+init({
+  loadEager,
+  loadLazy,
+  loadDelayed,
+  delayedDuration: 1337,
+});
+
+```
+This would output:  
+<img width="186" alt="Screenshot 2023-01-02 at 11 29 04 AM" src="https://user-images.githubusercontent.com/1235810/210219511-fef2971a-f4cf-4a59-95cb-55fb7fc84e48.png">
+
+
 ## Core plugins
 
 |Name|Description|
