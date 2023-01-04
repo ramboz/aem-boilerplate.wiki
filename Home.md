@@ -190,7 +190,7 @@ This would output:
 |Real User Monitoring|A plugin that collects RUM data using the Franklin infrastructure
 |Decorator|A plugin that offers the most common decoration logic for sections, blocks, buttons, icons, etc.
 |Normalizer|A plugin that normalizes and sanitizes the HTML markup
-|Placeholders|A plugin that fetches placeholder values in the lazy phase
+|[Placeholders](https://www.hlx.live/docs/placeholders)|A plugin that fetches placeholder values in the lazy phase
 |Preview|A plugin that provides a minimal UI library to create overlays for dev/preview
 
 ## Others
